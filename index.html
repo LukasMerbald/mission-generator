@@ -1,0 +1,978 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission Generator 2.0</title>
+<style>
+:root{
+ --bg:#101820;--panel:#1b2935;--panel2:#243746;
+ --line:#405767;--accent:#ff9f43;--blue:#55b8ff;
+ --green:#5bd69a;--red:#ff6b6b;--text:#edf3f7;
+ --muted:#a9bac7;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#172530;border-bottom:2px solid var(--line);
+ padding:16px 5%;display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap;
+}
+.logo{font-size:21px;font-weight:bold}
+.logo span{color:var(--accent)}
+.stats{color:var(--muted)}
+.stats strong{color:var(--accent)}
+main{max-width:1180px;margin:auto;padding:25px 18px 60px}
+h1{font-size:clamp(27px,5vw,40px);margin:10px 0}
+h2{color:var(--accent)}
+h3{margin-top:5px}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:14px;padding:21px;margin:17px 0;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:15px;
+}
+.mission{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:13px;padding:17px;display:flex;
+ flex-direction:column;justify-content:space-between;min-height:195px;
+}
+.mission.locked{opacity:.42}
+.mission h3{line-height:1.3}
+.mission-number{color:var(--accent);font-weight:bold;font-size:13px}
+button{
+ background:var(--accent);color:#18232c;border:0;border-radius:8px;
+ padding:11px 16px;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0;
+}
+button:hover{filter:brightness(1.1)}
+button.secondary{background:#344957;color:var(--text)}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select,textarea{
+ width:100%;padding:11px;background:#101820;color:var(--text);
+ border:1px solid #496171;border-radius:8px;font:inherit;margin:7px 0;
+}
+input[type=range]{padding:0;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:auto;margin-right:8px}
+textarea{min-height:95px;resize:vertical}
+label{display:block;color:var(--muted);margin-top:10px}
+.progress{
+ height:9px;background:#344957;border-radius:20px;overflow:hidden;margin:12px 0;
+}
+.progress>div{height:100%;background:var(--green);width:0%;transition:width .25s}
+.tag{
+ display:inline-block;background:#344957;color:var(--blue);
+ border-radius:20px;padding:5px 9px;font-size:12px;
+}
+.hidden{display:none!important}
+.lesson-step{
+ background:#1e303d;border-left:4px solid var(--blue);
+ padding:12px 15px;margin:12px 0;border-radius:4px;
+}
+.diagram{
+ background:#0c141b;border:1px solid #405767;border-radius:12px;
+ padding:14px;margin:14px 0;overflow:hidden;
+}
+.diagram svg{width:100%;height:auto;display:block;max-height:430px}
+.option{
+ display:block;background:#243746;border:1px solid #496171;
+ border-radius:8px;padding:11px;margin:8px 0;cursor:pointer;
+}
+.option:has(input:checked){border-color:var(--accent)}
+.question{padding:14px 0;border-top:1px solid var(--line)}
+.feedback{font-weight:bold;margin-top:12px}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+.small{font-size:13px;color:var(--muted)}
+.value{font-size:23px;font-weight:bold;color:var(--accent)}
+.part-button{background:#344957;color:white}
+.part-button.active{background:var(--accent);color:#17212a}
+.component{cursor:pointer;stroke:#d9e7ef;stroke-width:2}
+.component:hover{filter:brightness(1.35)}
+.flow{
+ stroke-dasharray:8 9;animation:flow 1s linear infinite;
+}
+@keyframes flow{to{stroke-dashoffset:-34}}
+.pulse{animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.rotating{transform-box:fill-box;transform-origin:center;animation:rotate 3s linear infinite}
+@media(max-width:600px){
+ header{align-items:flex-start}
+ .panel{padding:15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🔧 MISSION <span>GENERATOR 2.0</span></div>
+ <div class="stats">
+  ⭐ XP: <strong id="xp">0</strong>
+  &nbsp; | &nbsp; Missionen: <strong id="completed">0/7</strong>
+ </div>
+</header>
+
+<main>
+
+<section id="home">
+ <h1>Willkommen in der Generator-Werkstatt!</h1>
+ <p class="muted">Dein Auftrag: Verstehe Aufbau, Funktion und Arbeitsweise des Kfz-Drehstromgenerators.</p>
+
+ <div class="panel">
+  <h2>Dein Ausbildungsauftrag</h2>
+  <div class="grid">
+   <div class="lesson-step"><strong>📘 Verstehen</strong><br>Du lernst die technischen Grundlagen kennen.</div>
+   <div class="lesson-step"><strong>🔍 Entdecken</strong><br>Du untersuchst Vorgänge direkt in interaktiven Modellen.</div>
+   <div class="lesson-step"><strong>🧠 Anwenden</strong><br>Du löst Aufgaben und erklärst technische Zusammenhänge.</div>
+  </div>
+  <p>Arbeite dich durch alle sieben Missionen. Jede abgeschlossene Mission bringt dir 100 XP.</p>
+ </div>
+
+ <h2>Deine Missionen</h2>
+ <div class="progress"><div id="homeProgress"></div></div>
+ <div class="grid" id="missionGrid"></div>
+
+ <div class="panel">
+  <h2>🏆 Meisterprüfung</h2>
+  <p>In der Meisterprüfung musst du zeigen, dass du den Generator als Gesamtsystem verstanden hast.</p>
+  <button id="finalButton" onclick="startFinal()" disabled>Meisterprüfung starten</button>
+ </div>
+</section>
+
+<section id="missionScreen" class="hidden">
+ <button class="secondary" onclick="showHome()">← Zurück zur Werkstatt</button>
+ <div class="panel">
+  <span class="tag" id="missionTag"></span>
+  <h1 id="missionTitle"></h1>
+  <p id="missionIntro"></p>
+  <div class="progress"><div id="missionProgress"></div></div>
+ </div>
+ <div class="panel">
+  <h2>📘 1. Verstehen</h2>
+  <div id="explanation"></div>
+ </div>
+ <div class="panel">
+  <h2>🔍 2. Entdecken</h2>
+  <div id="experiment"></div>
+ </div>
+ <div class="panel">
+  <h2>🧠 3. Anwenden</h2>
+  <div id="tasks"></div>
+  <button onclick="checkMission()">Aufgaben überprüfen</button>
+  <div id="missionFeedback" class="feedback"></div>
+ </div>
+</section>
+
+<section id="finalScreen" class="hidden">
+ <button class="secondary" onclick="showHome()">← Zurück zur Werkstatt</button>
+ <div class="panel">
+  <h1>🏆 Meisterprüfung</h1>
+  <p>Jetzt musst du dein Wissen über den gesamten Generator anwenden.</p>
+  <div id="finalQuestions"></div>
+  <button onclick="checkFinal()">Prüfung abgeben</button>
+  <div id="finalFeedback" class="feedback"></div>
+ </div>
+</section>
+</main>
+
+<footer class="small" style="text-align:center;padding:25px">
+ MISSION GENERATOR 2.0 · Deine digitale Kfz-Werkstatt
+</footer>
+
+<script>
+const missions=[
+{
+ title:"Der Generator unter der Lupe",
+ intro:"Untersuche den Aufbau des Drehstromgenerators. Finde heraus, welche Aufgaben seine einzelnen Bauteile übernehmen.",
+ explanation:`
+ <p>Der Kfz-Drehstromgenerator wandelt mechanische Energie in elektrische Energie um. Er versorgt die elektrischen Verbraucher und lädt die Fahrzeugbatterie.</p>
+ <p>In dieser Mission untersuchst du die einzelnen Bauteile. Klicke jedes Bauteil in der Explosionsdarstellung an und beschreibe anschließend seine Aufgabe selbst.</p>
+ <p><strong>Wichtig:</strong> Die Funktion wird dir nicht vorab verraten. Du sollst zunächst selbst überlegen.</p>`,
+ experiment:`
+ <p>Klicke die Bauteile in der Explosionszeichnung an. Beschreibe anschließend ihre Funktion mit eigenen Worten.</p>
+ <div class="diagram">
+ <svg viewBox="0 0 760 340" aria-label="Schematische Explosionsdarstellung eines Generators">
+  <defs>
+   <linearGradient id="metal" x1="0" x2="1"><stop stop-color="#647d8b"/><stop offset=".5" stop-color="#c1d0d7"/><stop offset="1" stop-color="#526a78"/></linearGradient>
+   <linearGradient id="copper" x1="0" x2="1"><stop stop-color="#9d4e22"/><stop offset=".5" stop-color="#efad68"/><stop offset="1" stop-color="#93471f"/></linearGradient>
+  </defs>
+  <g stroke="#8299a7" stroke-dasharray="5 6" fill="none">
+   <path d="M75 160 H680"/>
+   <path d="M145 70 V275 M245 70 V275 M355 70 V275 M470 70 V275 M570 70 V275"/>
+  </g>
+  <!-- Pulley -->
+  <g class="component" data-part="Riemenscheibe">
+   <path d="M45 115 L95 115 L110 130 L110 190 L95 205 L45 205 Z" fill="url(#metal)"/>
+   <path d="M55 115 V205 M68 115 V205 M82 115 V205" stroke="#283c49" stroke-width="5"/>
+   <circle cx="78" cy="160" r="13" fill="#263b49"/>
+  </g>
+  <!-- Fan -->
+  <g class="component" data-part="Lüfter">
+   <circle cx="160" cy="160" r="53" fill="#536e7c"/>
+   <circle cx="160" cy="160" r="15" fill="#172530"/>
+   <g fill="#a9bdc7">
+    <path d="M160 148 Q130 112 151 110 Q172 110 169 148Z"/>
+    <path d="M172 160 Q208 130 210 151 Q210 172 172 169Z"/>
+    <path d="M160 172 Q190 208 169 210 Q148 210 151 172Z"/>
+    <path d="M148 160 Q112 190 110 169 Q110 148 148 151Z"/>
+   </g>
+  </g>
+  <!-- Rotor -->
+  <g class="component" data-part="Rotor">
+   <rect x="232" y="132" width="160" height="56" rx="8" fill="url(#metal)"/>
+   <rect x="250" y="116" width="45" height="88" rx="7" fill="#a7bac5"/>
+   <rect x="330" y="116" width="45" height="88" rx="7" fill="#a7bac5"/>
+   <rect x="286" y="138" width="48" height="44" fill="url(#copper)"/>
+   <path d="M232 160 H392" stroke="#d7e3e9" stroke-width="8"/>
+  </g>
+  <!-- Slip rings -->
+  <g class="component" data-part="Schleifringe">
+   <rect x="398" y="132" width="17" height="56" rx="5" fill="#d9a64c"/>
+   <rect x="420" y="132" width="17" height="56" rx="5" fill="#d9a64c"/>
+   <path d="M398 132 V188 M420 132 V188" stroke="#fff0b5" stroke-width="2"/>
+  </g>
+  <!-- Stator -->
+  <g class="component" data-part="Stator">
+   <path d="M470 105 H550 V215 H470 Z" fill="#506a78" stroke="#c3d1d9" stroke-width="4"/>
+   <path d="M480 115 Q510 95 540 115 V205 Q510 225 480 205Z" fill="none" stroke="#d98b42" stroke-width="9"/>
+   <path d="M490 122 Q510 110 530 122 V198 Q510 210 490 198Z" fill="none" stroke="#f3bd75" stroke-width="5"/>
+  </g>
+  <!-- Rectifier -->
+  <g class="component" data-part="Gleichrichter">
+   <rect x="570" y="120" width="78" height="80" rx="6" fill="url(#metal)"/>
+   <path d="M580 140 H638 M580 155 H638 M580 170 H638 M580 185 H638" stroke="#243746" stroke-width="4"/>
+   <circle cx="590" cy="140" r="5" fill="#ff9f43"/>
+   <circle cx="610" cy="155" r="5" fill="#ff9f43"/>
+   <circle cx="630" cy="170" r="5" fill="#ff9f43"/>
+  </g>
+  <!-- Regulator -->
+  <g class="component" data-part="Spannungsregler">
+   <rect x="650" y="75" width="90" height="45" rx="6" fill="#344957"/>
+   <path d="M660 90 H730 M660 101 H730" stroke="#55b8ff" stroke-width="3"/>
+  </g>
+  <!-- Brushes -->
+  <g class="component" data-part="Bürsten">
+   <rect x="405" y="235" width="65" height="28" rx="4" fill="#526b79"/>
+   <rect x="414" y="230" width="12" height="18" fill="#d2c2a2"/>
+   <rect x="447" y="230" width="12" height="18" fill="#d2c2a2"/>
+  </g>
+  <!-- Labels -->
+  <g fill="#edf3f7" font-size="12" text-anchor="middle">
+   <text x="78" y="230">Riemenscheibe</text>
+   <text x="160" y="230">Lüfter</text>
+   <text x="310" y="230">Rotor</text>
+   <text x="418" y="230">Schleifringe</text>
+   <text x="510" y="245">Stator</text>
+   <text x="610" y="220">Gleichrichter</text>
+   <text x="695" y="65">Regler</text>
+   <text x="438" y="285">Bürsten</text>
+  </g>
+ </svg>
+ <p class="small">Schematische Explosionsdarstellung. Die Bauteile sind entlang ihrer Einbaurichtung auseinandergezogen.</p>
+ </div>
+ <div id="partButtons"></div>
+ <div class="lesson-step" id="partPrompt">Wähle ein Bauteil aus.</div>
+ <div id="partWriting" class="hidden">
+  <strong id="partQuestion"></strong>
+  <textarea id="partAnswer" placeholder="Beschreibe die Funktion dieses Bauteils in eigenen Worten ..."></textarea>
+  <button onclick="savePartAnswer()">Antwort speichern</button>
+  <div id="partFeedback" class="small"></div>
+ </div>
+ <div class="lesson-step">
+  <strong>Dein Lernfortschritt</strong>
+  <div class="progress"><div id="partProgress"></div></div>
+  <span id="partCount">0 von 8 Bauteilen beschrieben</span>
+ </div>`,
+ tasks:[
+  {q:"Welches Bauteil erzeugt das Magnetfeld für die Induktion?",a:["Rotor","Stator","Gleichrichter"],correct:0},
+  {q:"Wo wird die elektrische Spannung induziert?",a:["In den Statorwicklungen","In der Riemenscheibe","Im Lüfter"],correct:0},
+  {q:"Welche Aufgabe hat der Gleichrichter?",a:["Wechselspannung in Gleichspannung umwandeln","Den Rotor antreiben","Die Spannung mechanisch erhöhen"],correct:0}
+ ]
+},
+{
+ title:"Induktion und Lenzsche Regel",
+ intro:"Untersuche, wie durch Bewegung eines Magneten in einer Spule Spannung entsteht.",
+ explanation:`
+ <p>Eine elektrische Spannung wird induziert, wenn sich der magnetische Fluss durch eine Spule ändert.</p>
+ <p>Je schneller sich das Magnetfeld relativ zur Spule ändert, desto größer kann die induzierte Spannung sein. Wird die Bewegungsrichtung umgekehrt, kehrt sich auch die Polarität der Spannung um.</p>
+ <p>Die Lenzsche Regel beschreibt die Richtung des induzierten Stroms: Seine Wirkung ist der verursachenden Änderung entgegen gerichtet.</p>`,
+ experiment:`
+ <p>Bewege den Magneten durch die Spule. Beobachte die Feldlinien und das Magnetfeld, das durch den Induktionsstrom entsteht.</p>
+ <label>Bewegung des Magneten</label>
+ <input id="magnetMotion" type="range" min="-10" max="10" value="0" oninput="updateInduction()">
+ <div class="grid">
+  <div><span class="small">Geschwindigkeit</span><div class="value" id="magnetSpeed">0</div></div>
+  <div><span class="small">Induzierte Spannung (Modell)</span><div class="value" id="inducedVoltage">0 V</div></div>
+ </div>
+ <div class="diagram">
+ <svg id="inductionSvg" viewBox="0 0 700 340">
+  <defs>
+   <marker id="arrowBlue" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#55b8ff" stroke-width="1"/></marker>
+   <marker id="arrowOrange" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#ff9f43" stroke-width="1"/></marker>
+  </defs>
+  <!-- coil -->
+  <g fill="none" stroke="#d68c45" stroke-width="7">
+   <path d="M240 110 C210 110 210 230 240 230"/>
+   <path d="M270 110 C240 110 240 230 270 230"/>
+   <path d="M300 110 C270 110 270 230 300 230"/>
+   <path d="M330 110 C300 110 300 230 330 230"/>
+   <path d="M360 110 C330 110 330 230 360 230"/>
+   <path d="M390 110 C360 110 360 230 390 230"/>
+   <path d="M420 110 C390 110 390 230 420 230"/>
+  </g>
+  <g id="magnetBody">
+   <rect x="55" y="145" width="105" height="50" rx="5" fill="#e45f63"/>
+   <rect x="160" y="145" width="55" height="50" rx="5" fill="#428bd1"/>
+   <text x="105" y="176" text-anchor="middle" fill="white" font-size="22">N</text>
+   <text x="187" y="176" text-anchor="middle" fill="white" font-size="22">S</text>
+  </g>
+  <g fill="none" stroke="#55b8ff" stroke-width="2" marker-end="url(#arrowBlue)">
+   <path d="M80 130 C130 65 235 65 280 130"/>
+   <path d="M80 210 C130 275 235 275 280 210"/>
+   <path d="M105 120 C160 85 215 85 245 120"/>
+   <path d="M105 220 C160 255 215 255 245 220"/>
+  </g>
+  <g id="coilField" fill="none" stroke="#ff9f43" stroke-width="3" opacity=".8">
+   <path d="M260 90 C340 20 430 25 470 90"/>
+   <path d="M260 250 C340 320 430 315 470 250"/>
+   <path d="M280 105 C340 65 410 65 450 105"/>
+   <path d="M280 235 C340 275 410 275 450 235"/>
+  </g>
+  <g fill="#edf3f7" font-size="15">
+   <text x="300" y="305">Spule</text>
+   <text x="65" y="125">Stabmagnet</text>
+   <text x="490" y="75" fill="#55b8ff">Magnetfeld des Magneten</text>
+   <text x="490" y="100" fill="#ff9f43">Magnetfeld der Spule</text>
+  </g>
+ </svg>
+ <div id="inductionStatus" class="lesson-step">Der Magnet steht. Der magnetische Fluss ändert sich nicht.</div>
+ </div>
+ <p class="small">Vereinfachte Darstellung der Feldlinien. Die tatsächliche Feldverteilung ist räumlich komplexer.</p>`,
+ tasks:[
+  {q:"Was ist Voraussetzung für eine Induktionsspannung?",a:["Eine Änderung des magnetischen Flusses durch die Spule","Eine möglichst warme Spule","Ein möglichst großer Widerstand"],correct:0},
+  {q:"Was passiert bei umgekehrter Bewegungsrichtung?",a:["Die Polarität kehrt sich um","Die Spannung bleibt immer gleich","Es entsteht keine Spannung"],correct:0},
+  {q:"Was besagt die Lenzsche Regel?",a:["Der induzierte Strom wirkt der verursachenden Änderung entgegen","Der Strom wird immer größer","Die Spule erzeugt mechanische Energie"],correct:0}
+ ]
+},
+{
+ title:"Aus Bewegung wird Drehstrom",
+ intro:"Erlebe, wie die Drehbewegung des Rotors drei phasenverschobene Wechselspannungen erzeugt.",
+ explanation:`
+ <p>Der Rotor erzeugt ein rotierendes Magnetfeld. Dieses Magnetfeld durchsetzt die drei räumlich versetzten Statorwicklungen.</p>
+ <p>Dadurch entstehen drei Wechselspannungen. Sie sind um jeweils 120 Grad phasenverschoben.</p>
+ <p>Die Frequenz hängt von der Drehzahl und der Polpaarzahl ab. Es gilt:</p>
+ <div class="lesson-step"><strong>f = n × p / 60</strong><br>f = Frequenz in Hz, n = Drehzahl in min⁻¹, p = Polpaarzahl.</div>
+ <p>Die Drehzahl bestimmt also zusammen mit der Polpaarzahl, wie schnell die Spannungen schwingen.</p>`,
+ experiment:`
+ <p>Verändere die Rotordrehzahl und die Polpaarzahl. Beobachte Rotor und Spannungsverläufe.</p>
+ <label>Rotordrehzahl</label>
+ <input id="rpm" type="range" min="500" max="12000" step="100" value="3000" oninput="updateWave()">
+ <div class="value"><span id="rpmValue">3000</span> min⁻¹</div>
+ <label>Polpaarzahl</label>
+ <select id="polePairs" onchange="updateWave()">
+  <option value="3">3 Polpaare</option>
+  <option value="4" selected>4 Polpaare</option>
+  <option value="6">6 Polpaare</option>
+ </select>
+ <div class="grid">
+  <div class="lesson-step">Frequenz<br><span class="value" id="frequencyValue">200 Hz</span></div>
+  <div class="lesson-step">Phasenverschiebung<br><span class="value">120°</span></div>
+ </div>
+ <div class="diagram">
+ <svg viewBox="0 0 700 350">
+  <g id="rotorDrawing">
+   <circle cx="130" cy="155" r="78" fill="#243746" stroke="#9fb4c0" stroke-width="4"/>
+   <g id="rotorPoles">
+    <path d="M130 80 L165 135 L130 155 L95 135Z" fill="#e45f63"/>
+    <path d="M130 230 L165 175 L130 155 L95 175Z" fill="#428bd1"/>
+   </g>
+   <circle cx="130" cy="155" r="13" fill="#d6e0e6"/>
+  </g>
+  <text x="130" y="270" text-anchor="middle" fill="#edf3f7">Rotor (schematisch)</text>
+  <g id="waveDrawing"></g>
+ </svg>
+ </div>
+ <p class="small">Die Frequenz wird aus Drehzahl und Polpaarzahl berechnet. Die Amplitude der Kurven ist hier zur Veranschaulichung konstant.</p>`,
+ tasks:[
+  {q:"Wie viele Phasen erzeugt ein Drehstromgenerator?",a:["Eine","Drei","Sechs"],correct:1},
+  {q:"Wie groß ist die Phasenverschiebung?",a:["90°","120°","180°"],correct:1},
+  {q:"Wovon hängt die Frequenz ab?",a:["Drehzahl und Polpaarzahl","Nur von der Batteriespannung","Nur von der Temperatur"],correct:0}
+ ]
+},
+{
+ title:"Gleichrichtung",
+ intro:"Verfolge den Strom durch die sechs Hauptdioden und beobachte, was bei einem Diodenfehler geschieht.",
+ explanation:`
+ <p>Der Stator liefert dreiphasige Wechselspannung. Das Fahrzeugbordnetz benötigt Gleichspannung.</p>
+ <p>Die sechs Hauptdioden bilden eine dreiphasige Brückengleichrichterschaltung. Zu jedem Zeitpunkt leitet die obere Diode der Phase mit dem höchsten Momentanwert und die untere Diode der Phase mit dem niedrigsten Momentanwert.</p>
+ <p>Dadurch fließt der Strom über den Verbraucher zurück zum Generator. Am Ausgang entsteht eine pulsierende Gleichspannung.</p>
+ <p>Die Hauptdioden dürfen nicht mit den zusätzlichen Erregerdioden verwechselt werden.</p>`,
+ experiment:`
+ <p>Schalte einzelne Dioden aus. Beobachte, welche Strompfade noch möglich sind.</p>
+ <div class="grid">
+  ${[1,2,3,4,5,6].map(n=>`<label class="option"><input type="checkbox" id="d${n}" checked onchange="updateRectifier()"> Diode ${n} funktionsfähig</label>`).join("")}
+ </div>
+ <label>Moment im Wechselspannungsverlauf</label>
+ <input id="rectAngle" type="range" min="0" max="359" value="25" oninput="updateRectifier()">
+ <div class="value"><span id="angleValue">25</span>°</div>
+ <div class="diagram">
+ <svg id="rectifierSvg" viewBox="0 0 700 390">
+  <g fill="none" stroke="#8ba1af" stroke-width="3">
+   <path d="M95 70 H175 L250 150 H330"/>
+   <path d="M95 190 H175 L250 190 H330"/>
+   <path d="M95 310 H175 L250 230 H330"/>
+   <path d="M330 150 V95 H560 V150"/>
+   <path d="M330 230 V295 H560 V230"/>
+   <path d="M560 150 V230"/>
+  </g>
+  <g id="diodeElements"></g>
+  <g fill="#edf3f7" font-size="15">
+   <text x="25" y="75">U</text><text x="25" y="195">V</text><text x="25" y="315">W</text>
+   <text x="570" y="145">+</text><text x="570" y="255">−</text>
+   <text x="445" y="75">B+</text><text x="445" y="320">Masse</text>
+  </g>
+  <rect x="390" y="150" width="100" height="80" rx="8" fill="#344957" stroke="#a9bac7" stroke-width="2"/>
+  <text x="440" y="185" text-anchor="middle" fill="white" font-size="14">Verbraucher</text>
+  <text x="440" y="205" text-anchor="middle" fill="#a9bac7" font-size="11">Bordnetz</text>
+  <g id="electronDots"></g>
+ </svg>
+ <div class="lesson-step" id="rectifierStatus"></div>
+ </div>
+ <div class="diagram">
+  <strong>Ausgangsspannung – Modell</strong>
+  <svg id="dcWave" viewBox="0 0 700 160"></svg>
+ </div>
+ <p class="small">Das Modell zeigt die jeweils leitende Diodenkombination anhand der Momentanwerte. Es bildet keine vollständige elektrische Simulation mit realen Innenwiderständen, Induktivitäten und Lastkennlinien ab.</p>`,
+ tasks:[
+  {q:"Wie viele Hauptdioden besitzt die übliche Drehstrom-Brückengleichrichtung?",a:["3","6","9"],correct:1},
+  {q:"Welche Spannung liegt am Stator an?",a:["Dreiphasige Wechselspannung","Gleichspannung","Nur eine konstante Spannung"],correct:0},
+  {q:"Wie sieht die Spannung nach der Gleichrichtung aus?",a:["Pulsierende Gleichspannung","Reine Wechselspannung","Immer vollkommen glatte Gleichspannung"],correct:0}
+ ]
+},
+{
+ title:"Vorerregung und Erregerstrom",
+ intro:"Schalte die Zündung ein und verfolge, wie der Rotor sein Magnetfeld erhält.",
+ explanation:`
+ <p>Der Rotor benötigt ein Magnetfeld, damit im Stator eine Spannung induziert werden kann. Dieses Magnetfeld wird durch den Erregerstrom in der Rotorwicklung erzeugt.</p>
+ <p>Bei einem klassischen Generator fließt der Vorerregerstrom bei eingeschalteter Zündung über die Ladekontrollleuchte und den Erregerkreis. Bürsten und Schleifringe übertragen den Strom auf die Rotorwicklung.</p>
+ <p>Wenn der Generator selbst Spannung erzeugt, liegt an D+ eine Spannung an. Die Ladekontrollleuchte erlischt, wenn die Spannungsdifferenz an ihr weitgehend verschwindet.</p>
+ <p>D− ist Masse, B+ der Ladeanschluss und D+ ein Anschluss des Erreger- und Kontrolllampenkreises.</p>`,
+ experiment:`
+ <p>Betätige die Schalter und beobachte den Stromfluss durch den Erregerkreis.</p>
+ <label class="option"><input type="checkbox" id="ignition" onchange="updateExcitation()"> Zündung einschalten</label>
+ <label class="option"><input type="checkbox" id="circuitBreak" onchange="updateExcitation()"> Erregerkreis unterbrechen</label>
+ <label class="option"><input type="checkbox" id="engineRunning" onchange="updateExcitation()"> Motor / Generator läuft</label>
+ <div class="diagram">
+ <svg viewBox="0 0 700 340" id="excitationSvg">
+  <g stroke="#849ba8" stroke-width="5" fill="none">
+   <path d="M90 90 H220 M300 90 H470 V240 H300 M220 240 H90 V90"/>
+   <path d="M470 240 H590"/>
+  </g>
+  <g id="excitationActive" fill="none" stroke="#5bd69a" stroke-width="5" stroke-dasharray="9 10"></g>
+  <rect x="180" y="60" width="120" height="60" rx="8" fill="#344957" stroke="#d3e1e9" stroke-width="2"/>
+  <text x="240" y="85" fill="white" text-anchor="middle">Zündung</text>
+  <text x="240" y="105" fill="#a9bac7" text-anchor="middle" font-size="12">Schalter</text>
+  <circle cx="130" cy="90" r="24" fill="#e2b85c" stroke="#fff0b5" stroke-width="3" id="lampShape"/>
+  <text x="130" y="145" fill="white" text-anchor="middle">Ladekontroll-</text>
+  <text x="130" y="162" fill="white" text-anchor="middle">leuchte</text>
+  <rect x="430" y="205" width="90" height="70" rx="8" fill="#344957" stroke="#d3e1e9" stroke-width="2"/>
+  <text x="475" y="232" text-anchor="middle" fill="white">Bürsten</text>
+  <text x="475" y="250" text-anchor="middle" fill="#a9bac7" font-size="12">Schleifringe</text>
+  <ellipse cx="350" cy="240" rx="65" ry="38" fill="#a96b2d" stroke="#f2bf7b" stroke-width="3"/>
+  <text x="350" y="245" text-anchor="middle" fill="white">Rotor</text>
+  <text x="600" y="245" fill="#edf3f7">D−</text>
+  <text x="600" y="90" fill="#edf3f7">D+</text>
+  <g id="excitationDots"></g>
+ </svg>
+ <div id="excitationStatus" class="lesson-step"></div>
+ <div class="progress"><div id="excitationBar"></div></div>
+ </div>
+ <p class="small">Vereinfachtes Schaltbild eines klassischen Vorerregerkreises. Elektronenfluss wird schematisch dargestellt.</p>`,
+ tasks:[
+  {q:"Warum benötigt der Rotor einen Erregerstrom?",a:["Damit ein Magnetfeld entsteht","Damit die Riemenscheibe größer wird","Damit der Stator gekühlt wird"],correct:0},
+  {q:"Welche Aufgabe hat die Ladekontrollleuchte im klassischen Vorerregerkreis?",a:["Sie ist Teil des Vorerregerstromkreises","Sie misst die Motordrehzahl","Sie schaltet die Dioden mechanisch"],correct:0},
+  {q:"Wofür steht B+?",a:["Masseanschluss","Ladeanschluss","Lüfteranschluss"],correct:1}
+ ]
+},
+{
+ title:"Spannungsregelung",
+ intro:"Beobachte, wie der Regler die Generatorspannung durch Veränderung des Erregerstroms stabilisiert.",
+ explanation:`
+ <p>Die Generatorspannung soll in einem geeigneten Bereich bleiben. Der Regler überwacht die Ausgangsspannung und passt den Erregerstrom an.</p>
+ <p>Mehr Erregerstrom erzeugt ein stärkeres Rotor-Magnetfeld. Dadurch kann bei gleicher Drehzahl eine höhere Spannung induziert werden.</p>
+ <p>Wird die Ausgangsspannung zu hoch, reduziert der Regler den Erregerstrom. So entsteht ein geschlossener Regelkreis.</p>`,
+ experiment:`
+ <p>Verändere die Drehzahl und schalte elektrische Verbraucher zu. Beobachte, wie der Regler reagiert.</p>
+ <label>Motordrehzahl</label>
+ <input id="regRpm" type="range" min="800" max="6000" step="100" value="2000" oninput="updateRegulator()">
+ <div id="regRpmValue" class="value">2000 min⁻¹</div>
+ <label>Elektrische Belastung</label>
+ <input id="regLoad" type="range" min="0" max="100" value="30" oninput="updateRegulator()">
+ <div id="regLoadValue" class="value">30 %</div>
+ <div class="diagram">
+ <svg viewBox="0 0 700 310">
+  <rect x="25" y="95" width="130" height="90" rx="10" fill="#344957" stroke="#a9bac7" stroke-width="2"/>
+  <text x="90" y="130" text-anchor="middle" fill="white">Generator</text>
+  <text x="90" y="153" text-anchor="middle" fill="#a9bac7" font-size="12">Stator / Rotor</text>
+  <path d="M155 140 H265" stroke="#ff9f43" stroke-width="5" fill="none"/>
+  <path d="M265 140 L255 132 M265 140 L255 148" stroke="#ff9f43" stroke-width="3"/>
+  <rect x="265" y="95" width="140" height="90" rx="10" fill="#28506a" stroke="#55b8ff" stroke-width="2"/>
+  <text x="335" y="130" text-anchor="middle" fill="white">Regler</text>
+  <text x="335" y="153" text-anchor="middle" fill="#a9bac7" font-size="12">Soll-Ist-Vergleich</text>
+  <path d="M405 140 H520" stroke="#5bd69a" stroke-width="5"/>
+  <rect x="520" y="95" width="145" height="90" rx="10" fill="#344957" stroke="#a9bac7" stroke-width="2"/>
+  <text x="592" y="130" text-anchor="middle" fill="white">Erregerstrom</text>
+  <text x="592" y="153" text-anchor="middle" fill="#a9bac7" font-size="12">Rotorwicklung</text>
+  <path d="M590 185 V255 H90 V185" fill="none" stroke="#55b8ff" stroke-width="3" stroke-dasharray="7 7"/>
+  <text x="340" y="280" text-anchor="middle" fill="#55b8ff">Rückmeldung der Ausgangsspannung</text>
+  <g id="regulatorPulse">
+   <circle cx="335" cy="140" r="10" fill="#5bd69a"/>
+  </g>
+ </svg>
+ <div class="grid">
+  <div class="lesson-step">Ausgangsspannung<br><span id="regVoltage" class="value">14,0 V</span></div>
+  <div class="lesson-step">Erregerstrom-Ansteuerung<br><span id="regField" class="value">60 %</span></div>
+ </div>
+ <div id="regStatus" class="lesson-step"></div>
+ </div>
+ <p class="small">Vereinfachtes Regelmodell. Die konkreten Sollwerte und Regelstrategien sind vom Fahrzeug und Generatortyp abhängig.</p>`,
+ tasks:[
+  {q:"Was verändert der Spannungsregler hauptsächlich?",a:["Den Erregerstrom","Den Durchmesser der Riemenscheibe","Die Anzahl der Statorwicklungen"],correct:0},
+  {q:"Was bewirkt ein stärkeres Rotor-Magnetfeld?",a:["Eine höhere mögliche induzierte Spannung","Das Magnetfeld verschwindet","Der Rotor bleibt stehen"],correct:0},
+  {q:"Warum ist eine Spannungsregelung notwendig?",a:["Damit die Spannung im zulässigen Bereich bleibt","Damit der Generator immer maximale Leistung abgibt","Damit keine Wechselspannung entsteht"],correct:0}
+ ]
+},
+{
+ title:"Der intelligente Generator",
+ intro:"Untersuche das Zusammenspiel von Motor, Generator, Batterie und elektrischen Verbrauchern.",
+ explanation:`
+ <p>Moderne Fahrzeuge nutzen häufig ein intelligentes Lademanagement. Dabei kommunizieren Generator, Motorsteuergerät und Batteriemanagement miteinander.</p>
+ <p>Berücksichtigt werden beispielsweise Batterieladezustand, Temperatur, elektrische Last und Fahrzustand.</p>
+ <p>Beim Beschleunigen kann die Generatorlast reduziert werden. Im Schubbetrieb kann das System die Ladeleistung erhöhen, sofern die Betriebsbedingungen es erlauben.</p>
+ <p>Das Ziel ist eine bedarfsgerechte Energieversorgung und eine möglichst effiziente Nutzung der verfügbaren Energie.</p>`,
+ experiment:`
+ <p>Du bist für das Energiemanagement verantwortlich. Schalte Verbraucher zu und verändere die Fahrsituation. Beobachte den Energiefluss.</p>
+ <label>Batterieladezustand</label>
+ <input id="smartBattery" type="range" min="10" max="100" value="55" oninput="updateSmart()">
+ <div class="value" id="smartBatteryValue">55 %</div>
+ <label>Fahrzustand</label>
+ <select id="smartDriving" onchange="updateSmart()">
+  <option value="acceleration">Beschleunigen</option>
+  <option value="cruise">Gleichmäßige Fahrt</option>
+  <option value="coasting">Schubbetrieb</option>
+  <option value="idle">Leerlauf</option>
+ </select>
+ <div class="grid">
+  <label class="option"><input type="checkbox" id="consumerLight" checked onchange="updateSmart()"> Licht</label>
+  <label class="option"><input type="checkbox" id="consumerHeat" onchange="updateSmart()"> Heckscheibenheizung</label>
+  <label class="option"><input type="checkbox" id="consumerFan" onchange="updateSmart()"> Gebläse</label>
+ </div>
+ <div class="diagram">
+ <svg viewBox="0 0 700 390">
+  <defs>
+   <marker id="smartArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#5bd69a" stroke-width="1.5"/></marker>
+  </defs>
+  <rect x="35" y="125" width="140" height="90" rx="12" fill="#344957" stroke="#a9bac7" stroke-width="2"/>
+  <text x="105" y="160" fill="white" text-anchor="middle">Motor</text>
+  <text x="105" y="185" fill="#a9bac7" text-anchor="middle" font-size="12">mechanische Energie</text>
+  <rect x="280" y="125" width="140" height="90" rx="12" fill="#344957" stroke="#a9bac7" stroke-width="2"/>
+  <text x="350" y="160" fill="white" text-anchor="middle">Generator</text>
+  <text x="350" y="185" fill="#a9bac7" text-anchor="middle" font-size="12">elektrische Energie</text>
+  <rect x="530" y="40" width="135" height="85" rx="12" fill="#344957" stroke="#a9bac7" stroke-width="2"/>
+  <text x="597" y="75" fill="white" text-anchor="middle">Batterie</text>
+  <text x="597" y="99" fill="#a9bac7" text-anchor="middle" font-size="12">Ladezustand</text>
+  <rect x="530" y="235" width="135" height="100" rx="12" fill="#344957" stroke="#a9bac7" stroke-width="2"/>
+  <text x="597" y="265" fill="white" text-anchor="middle">Verbraucher</text>
+  <text x="597" y="287" fill="#a9bac7" text-anchor="middle" font-size="12">Bordnetz</text>
+  <rect x="280" y="270" width="140" height="65" rx="12" fill="#28506a" stroke="#55b8ff" stroke-width="2"/>
+  <text x="350" y="297" fill="white" text-anchor="middle">Steuergerät</text>
+  <text x="350" y="317" fill="#a9bac7" text-anchor="middle" font-size="11">Energiemanagement</text>
+  <g fill="none" stroke-width="4" id="smartPaths">
+   <path d="M175 170 H280" stroke="#ff9f43" marker-end="url(#smartArrow)"/>
+   <path d="M420 145 L530 85" stroke="#5bd69a" marker-end="url(#smartArrow)"/>
+   <path d="M420 190 L530 275" stroke="#5bd69a" marker-end="url(#smartArrow)"/>
+   <path d="M350 270 V215" stroke="#55b8ff" stroke-dasharray="7 6"/>
+  </g>
+  <g id="smartFlowDots"></g>
+ </svg>
+ <div class="grid">
+  <div class="lesson-step">Generatorleistung<br><span class="value" id="smartPower">1,5 kW</span></div>
+  <div class="lesson-step">Verbraucherlast<br><span class="value" id="smartLoad">0,3 kW</span></div>
+ </div>
+ <div id="smartStatus" class="lesson-step"></div>
+ </div>
+ <p class="small">Vereinfachtes Energiemanagement-Modell. Die tatsächliche Strategie ist abhängig vom Fahrzeug und dessen Steuergerätearchitektur.</p>`,
+ tasks:[
+  {q:"Welche Information kann das Batteriemanagement liefern?",a:["Den Ladezustand der Batterie","Die Farbe der Karosserie","Den Reifendruck des Reserverads"],correct:0},
+  {q:"Was kann im Schubbetrieb sinnvoll sein?",a:["Erhöhte Generatorladung, wenn das System es vorsieht","Generator grundsätzlich abschalten","Batterie entladen"],correct:0},
+  {q:"Was ist ein Vorteil des intelligenten Lademanagements?",a:["Die Energieerzeugung kann an den Fahrzustand angepasst werden","Der Generator benötigt keine mechanische Energie mehr","Die Batterie wird überflüssig"],correct:0}
+ ]
+}
+];
+
+const partDescriptions={
+ "Riemenscheibe":"Die Riemenscheibe überträgt die mechanische Antriebsleistung des Motors über den Riemen auf den Generator.",
+ "Lüfter":"Der Lüfter sorgt für die Kühlung des Generators und führt Wärme aus dem Gehäuse ab.",
+ "Rotor":"Der Rotor ist der drehende Teil des Generators. Seine Erregerwicklung erzeugt das Magnetfeld, das für die Induktion im Stator notwendig ist.",
+ "Schleifringe":"Über die Schleifringe wird der Erregerstrom auf die rotierende Rotorwicklung übertragen.",
+ "Bürsten":"Die Bürsten stellen den elektrischen Kontakt zwischen dem feststehenden Teil und den rotierenden Schleifringen her.",
+ "Stator":"Der Stator ist der feststehende Teil des Generators. In seinen Wicklungen wird durch das rotierende Magnetfeld eine dreiphasige Wechselspannung induziert.",
+ "Gleichrichter":"Der Gleichrichter wandelt die dreiphasige Wechselspannung des Stators in Gleichspannung für das Fahrzeugbordnetz um.",
+ "Spannungsregler":"Der Spannungsregler überwacht die Ausgangsspannung und beeinflusst den Erregerstrom, um die Generatorspannung im vorgesehenen Bereich zu halten."
+};
+
+let xp=0;
+let completed=[];
+let currentMission=0;
+let partAnswers={};
+let selectedPart=null;
+
+function showHome(){
+ document.getElementById("home").classList.remove("hidden");
+ document.getElementById("missionScreen").classList.add("hidden");
+ document.getElementById("finalScreen").classList.add("hidden");
+ renderMissions();
+}
+
+function renderMissions(){
+ const grid=document.getElementById("missionGrid");
+ grid.innerHTML="";
+ missions.forEach((m,i)=>{
+  const unlocked=i===0||completed.includes(i-1);
+  const done=completed.includes(i);
+  const card=document.createElement("div");
+  card.className="mission"+(!unlocked?" locked":"");
+  card.innerHTML=`
+   <div>
+    <div class="mission-number">MISSION ${i+1}</div>
+    <h3>${m.title}</h3>
+    <p class="muted">${m.intro}</p>
+   </div>
+   <div>
+    <span class="tag">${done?"Abgeschlossen ✓":unlocked?"Freigeschaltet":"🔒 Gesperrt"}</span><br>
+    <button ${unlocked?"":"disabled"} onclick="startMission(${i})">${done?"Wiederholen":"Starten"}</button>
+   </div>`;
+  grid.appendChild(card);
+ });
+ document.getElementById("xp").textContent=xp;
+ document.getElementById("completed").textContent=completed.length+"/7";
+ document.getElementById("homeProgress").style.width=(completed.length/7*100)+"%";
+ document.getElementById("finalButton").disabled=completed.length!==7;
+}
+
+function startMission(index){
+ currentMission=index;
+ const m=missions[index];
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("finalScreen").classList.add("hidden");
+ document.getElementById("missionScreen").classList.remove("hidden");
+ document.getElementById("missionTag").textContent="MISSION "+(index+1);
+ document.getElementById("missionTitle").textContent=m.title;
+ document.getElementById("missionIntro").textContent=m.intro;
+ document.getElementById("explanation").innerHTML=m.explanation;
+ document.getElementById("experiment").innerHTML=m.experiment;
+ document.getElementById("missionFeedback").textContent="";
+ document.getElementById("missionProgress").style.width="0%";
+ renderTasks(m.tasks);
+ if(index===0)setupParts();
+ if(index===1)updateInduction();
+ if(index===2)updateWave();
+ if(index===3)updateRectifier();
+ if(index===4)updateExcitation();
+ if(index===5)updateRegulator();
+ if(index===6)updateSmart();
+}
+
+function renderTasks(tasks){
+ document.getElementById("tasks").innerHTML=tasks.map((q,i)=>`
+ <div class="question">
+ <strong>${i+1}. ${q.q}</strong>
+ ${q.a.map((a,j)=>`<label class="option"><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join("")}
+ </div>`).join("");
+}
+
+function checkMission(){
+ const tasks=missions[currentMission].tasks;
+ let correct=0;
+ tasks.forEach((q,i)=>{
+  const s=document.querySelector('input[name="q'+i+'"]:checked');
+  if(s&&Number(s.value)===q.correct)correct++;
+ });
+ const feedback=document.getElementById("missionFeedback");
+ if(correct===tasks.length){
+  if(!completed.includes(currentMission)){
+   completed.push(currentMission);xp+=100;
+  }
+  feedback.className="feedback good";
+  feedback.textContent="Sehr gut! Alle Aufgaben richtig. Mission abgeschlossen: +100 XP.";
+  document.getElementById("missionProgress").style.width="100%";
+ }else{
+  feedback.className="feedback bad";
+  feedback.textContent=correct+" von "+tasks.length+" richtig. Überprüfe deine Antworten und versuche es erneut.";
+  document.getElementById("missionProgress").style.width=(correct/tasks.length*100)+"%";
+ }
+ renderMissions();
+}
+
+function setupParts(){
+ const buttons=document.getElementById("partButtons");
+ buttons.innerHTML=Object.keys(partDescriptions).map(p=>
+  `<button class="part-button" id="partBtn${safeId(p)}" onclick="showPart('${p}')">${p}</button>`
+ ).join("");
+ document.querySelectorAll(".component").forEach(el=>{
+  el.onclick=()=>showPart(el.dataset.part);
+ });
+ updatePartProgress();
+}
+
+function safeId(s){return s.replace(/[^a-zA-Z0-9]/g,"")}
+
+function showPart(name){
+ selectedPart=name;
+ document.querySelectorAll(".part-button").forEach(b=>b.classList.remove("active"));
+ const btn=document.getElementById("partBtn"+safeId(name));
+ if(btn)btn.classList.add("active");
+ document.querySelectorAll(".component").forEach(el=>{
+  el.style.filter=el.dataset.part===name?"brightness(1.6) drop-shadow(0 0 7px #ff9f43)":"";
+ });
+ document.getElementById("partPrompt").innerHTML="<strong>"+name+"</strong> ausgewählt.";
+ document.getElementById("partWriting").classList.remove("hidden");
+ document.getElementById("partQuestion").textContent="Welche Aufgabe hat der "+name+"?";
+ document.getElementById("partAnswer").value=partAnswers[name]||"";
+ document.getElementById("partFeedback").textContent="";
+}
+
+function savePartAnswer(){
+ if(!selectedPart)return;
+ const answer=document.getElementById("partAnswer").value.trim();
+ if(answer.length<12){
+  document.getElementById("partFeedback").textContent="Bitte beschreibe die Funktion etwas genauer.";
+  return;
+ }
+ partAnswers[selectedPart]=answer;
+ document.getElementById("partFeedback").innerHTML=
+  "<span class='good'>Antwort gespeichert.</span><br><br><strong>Musterlösung zur Kontrolle:</strong><br>"+partDescriptions[selectedPart];
+ updatePartProgress();
+}
+
+function updatePartProgress(){
+ const count=Object.keys(partAnswers).length;
+ const el=document.getElementById("partProgress");
+ if(el)el.style.width=(count/8*100)+"%";
+ const label=document.getElementById("partCount");
+ if(label)label.textContent=count+" von 8 Bauteilen beschrieben";
+}
+
+function updateInduction(){
+ const v=Number(document.getElementById("magnetMotion").value);
+ const abs=Math.abs(v);
+ document.getElementById("magnetSpeed").textContent=v;
+ document.getElementById("inducedVoltage").textContent=(abs*0.8).toFixed(1)+" V";
+ const magnet=document.getElementById("magnetBody");
+ magnet.setAttribute("transform","translate("+v*12+",0)");
+ const field=document.getElementById("coilField");
+ field.style.opacity=abs===0?".08":Math.min(.95,.15+abs*.08);
+ field.setAttribute("transform",v<0?"rotate(180 350 170)":"");
+ let status;
+ if(v===0)status="Der Magnet steht. Der magnetische Fluss durch die Spule ändert sich nicht. Es wird keine Bewegungsinduktionsspannung erzeugt.";
+ else if(v>0)status="Der Magnet bewegt sich nach rechts. Der magnetische Fluss ändert sich. Die Spule bildet ein eigenes Magnetfeld, das der verursachenden Änderung entgegenwirkt.";
+ else status="Der Magnet bewegt sich nach links. Die Bewegungsrichtung ist umgekehrt. Die Polarität der induzierten Spannung und die Richtung des Spulenfeldes kehren sich um.";
+ document.getElementById("inductionStatus").textContent=status;
+}
+
+function updateWave(){
+ const rpm=Number(document.getElementById("rpm").value);
+ const pairs=Number(document.getElementById("polePairs").value);
+ const f=rpm*pairs/60;
+ document.getElementById("rpmValue").textContent=rpm;
+ document.getElementById("frequencyValue").textContent=f.toFixed(1)+" Hz";
+ const g=document.getElementById("waveDrawing");
+ let out="";
+ for(let phase=0;phase<3;phase++){
+  const color=["#ff9f43","#55b8ff","#5bd69a"][phase];
+  const points=[];
+  for(let x=0;x<=510;x+=3){
+   const y=170-Math.sin(x/510*Math.PI*2*Math.max(.5,f/80)+phase*2*Math.PI/3)*48;
+   points.push((185+x)+","+y);
+  }
+  out+=`<polyline points="${points.join(" ")}" fill="none" stroke="${color}" stroke-width="3"/>`;
+ }
+ out+=`<path d="M185 170 H695" stroke="#849ba8" stroke-width="1"/>`;
+ out+=`<text x="440" y="245" fill="#ff9f43" font-size="13">U</text><text x="470" y="245" fill="#55b8ff" font-size="13">V</text><text x="500" y="245" fill="#5bd69a" font-size="13">W</text>`;
+ g.innerHTML=out;
+ const rotor=document.getElementById("rotorPoles");
+ rotor.setAttribute("transform","rotate("+(Date.now()/1000*rpm/15%360)+" 130 155)");
+}
+
+function updateRectifier(){
+ const angle=Number(document.getElementById("rectAngle").value);
+ document.getElementById("angleValue").textContent=angle;
+ const phases=[0,120,240].map(p=>Math.sin((angle+p)*Math.PI/180));
+ const maxIndex=phases.indexOf(Math.max(...phases));
+ const minIndex=phases.indexOf(Math.min(...phases));
+ const names=["U","V","W"];
+ const enabled=n=>document.getElementById("d"+n).checked;
+ const upper=maxIndex+1;
+ const lower=minIndex+4;
+ const canConduct=enabled(upper)&&enabled(lower);
+ const group=document.getElementById("diodeElements");
+ let out="";
+ const positions=[
+  [250,110,1],[440,110,2],[250,270,3],
+  [250,180,4],[440,180,5],[250,220,6]
+ ];
+ for(let i=1;i<=6;i++){
+  const active=canConduct&&(i===upper||i===lower);
+  const x=positions[i-1][0],y=positions[i-1][1];
+  out+=`<g opacity="${enabled(i)?1:.28}">
+   <path d="M${x} ${y} l25 -15 v30 z" fill="${active?"#5bd69a":"#647b89"}" stroke="${active?"#aaffd0":"#dce6eb"}" stroke-width="2"/>
+   <path d="M${x+27} ${y-17} v34" stroke="${active?"#5bd69a":"#dce6eb"}" stroke-width="4"/>
+   <text x="${x+12}" y="${y+38}" fill="#edf3f7" font-size="12">D${i}</text>
+  </g>`;
+ }
+ group.innerHTML=out;
+ const status=document.getElementById("rectifierStatus");
+ if(canConduct){
+  status.innerHTML="Leitender Strompfad: obere Diode D"+upper+" der Phase "+names[maxIndex]+" und untere Diode D"+lower+" der Phase "+names[minIndex]+". Die höchste Phase speist den Pluspol, die niedrigste Phase bildet den Rückweg.";
+ }else{
+  status.innerHTML="<span class='bad'>Strompfad unterbrochen:</span> Eine der benötigten Dioden ist defekt oder ausgeschaltet. Der Strom kann in dieser Momentaufnahme nicht über den vorgesehenen Pfad fließen.";
+ }
+ const dots=document.getElementById("electronDots");
+ dots.innerHTML=canConduct?`
+  <circle cx="300" cy="110" r="5" fill="#5bd69a" class="pulse"/>
+  <circle cx="360" cy="110" r="5" fill="#5bd69a" class="pulse"/>
+  <circle cx="500" cy="190" r="5" fill="#5bd69a" class="pulse"/>
+ `:"";
+ const wave=document.getElementById("dcWave");
+ let path="";
+ for(let x=0;x<=660;x+=3){
+  const a=x/660*Math.PI*6;
+  const u=Math.sin(a),v=Math.sin(a+2*Math.PI/3),w=Math.sin(a+4*Math.PI/3);
+  const rect=Math.max(u,v,w)-Math.min(u,v,w);
+  const y=125-rect*65;
+  path+=(x===0?"M":" L")+(20+x)+" "+y;
+ }
+ wave.innerHTML=`<path d="M20 125 H680" stroke="#647b89"/><path d="${path}" fill="none" stroke="${canConduct?"#5bd69a":"#ff6b6b"}" stroke-width="3"/>`;
+}
+
+function updateExcitation(){
+ const ignition=document.getElementById("ignition").checked;
+ const broken=document.getElementById("circuitBreak").checked;
+ const running=document.getElementById("engineRunning").checked;
+ const dots=document.getElementById("excitationDots");
+ const active=ignition&&!broken;
+ let text="",power=0;
+ if(!ignition)text="Zündung aus: Der Vorerregerkreis ist nicht eingeschaltet. Es fließt kein Vorerregerstrom.";
+ else if(broken)text="Unterbrechung im Erregerkreis: Der Stromkreis ist offen. Der Rotor erhält keinen Vorerregerstrom.";
+ else if(!running){text="Zündung ein: Strom fließt über die Ladekontrollleuchte, Bürsten und Schleifringe durch die Rotorwicklung. Der Rotor baut ein Magnetfeld auf.";power=45;}
+ else{text="Generator läuft: Er erzeugt Spannung. Die Spannung an D+ steigt, die Ladekontrollleuchte erlischt bei annähernd gleichem Potential an beiden Anschlüssen.";power=100;}
+ document.getElementById("excitationStatus").textContent=text;
+ document.getElementById("excitationBar").style.width=power+"%";
+ document.getElementById("lampShape").setAttribute("fill",active&&!running?"#ffe37a":"#536777");
+ dots.innerHTML=active?`
+  <circle cx="130" cy="90" r="5" fill="#5bd69a" class="pulse"/>
+  <circle cx="240" cy="90" r="5" fill="#5bd69a" class="pulse"/>
+  <circle cx="350" cy="240" r="5" fill="#5bd69a" class="pulse"/>
+ `:"";
+ document.getElementById("excitationActive").innerHTML=active?
+  '<path d="M90 90 H220 M300 90 H470 V240 H300 M220 240 H90 V90" class="flow"/>':"";
+}
+
+function updateRegulator(){
+ const rpm=Number(document.getElementById("regRpm").value);
+ const load=Number(document.getElementById("regLoad").value);
+ const base=11.8+rpm/6000*3.5-load/100*2.2;
+ const voltage=Math.max(11.5,Math.min(15.1,base));
+ const field=Math.max(5,Math.min(100,70+load*.25-(rpm-2000)/100));
+ document.getElementById("regRpmValue").textContent=rpm+" min⁻¹";
+ document.getElementById("regLoadValue").textContent=load+" %";
+ document.getElementById("regVoltage").textContent=voltage.toFixed(1).replace(".",",")+" V";
+ document.getElementById("regField").textContent=field.toFixed(0)+" %";
+ let text="Der Regler passt den Erregerstrom an, um die Ausgangsspannung im vorgesehenen Bereich zu halten.";
+ if(voltage<13.4)text="Die Spannung ist im Modell zu niedrig. Der Regler erhöht die Erregerstrom-Ansteuerung.";
+ if(voltage>14.8)text="Die Spannung ist im Modell zu hoch. Der Regler reduziert die Erregerstrom-Ansteuerung.";
+ document.getElementById("regStatus").textContent=text;
+}
+
+function updateSmart(){
+ const battery=Number(document.getElementById("smartBattery").value);
+ const driving=document.getElementById("smartDriving").value;
+ const light=document.getElementById("consumerLight").checked;
+ const heat=document.getElementById("consumerHeat").checked;
+ const fan=document.getElementById("consumerFan").checked;
+ const load=(light?.15:0)+(heat?.9:0)+(fan?.35:0);
+ let power=1.1;
+ let status="";
+ if(driving==="acceleration"){power=.8;status="Beschleunigung: Das System kann die Generatorlast reduzieren, um den Motor zu entlasten.";}
+ if(driving==="cruise"){power=1.4;status="Gleichmäßige Fahrt: Die Generatorleistung wird an Ladezustand und Verbraucher angepasst.";}
+ if(driving==="coasting"){power=2.0;status="Schubbetrieb: Das System kann die Generatorleistung erhöhen und die Batterie stärker laden.";}
+ if(driving==="idle"){power=.7;status="Leerlauf: Die verfügbare Generatorleistung ist begrenzt. Verbraucherbedarf und Ladezustand müssen berücksichtigt werden.";}
+ if(battery>90)power=Math.min(power,1.0);
+ if(battery<25)power=Math.max(power,1.7);
+ document.getElementById("smartBatteryValue").textContent=battery+" %";
+ document.getElementById("smartPower").textContent=power.toFixed(1).replace(".",",")+" kW";
+ document.getElementById("smartLoad").textContent=load.toFixed(2).replace(".",",")+" kW";
+ if(load>power)status+=" Die Verbraucherlast übersteigt die modellierte Generatorleistung. Die Batterie muss zusätzlich Energie liefern.";
+ else status+=" Die Generatorleistung reicht im Modell für die Verbraucher aus.";
+ if(battery>90)status+=" Die Batterie ist nahezu voll; die Ladeleistung kann reduziert werden.";
+ if(battery<25)status+=" Der niedrige Ladezustand kann eine stärkere Ladung erforderlich machen.";
+ document.getElementById("smartStatus").textContent=status;
+ const paths=document.getElementById("smartPaths");
+ paths.style.opacity=load>power?".5":"1";
+ document.getElementById("smartFlowDots").innerHTML=`
+  <circle cx="210" cy="170" r="6" fill="#ff9f43" class="pulse"/>
+  <circle cx="475" cy="115" r="6" fill="#5bd69a" class="pulse"/>
+  <circle cx="475" cy="235" r="6" fill="#5bd69a" class="pulse"/>
+ `;
+}
+
+const finalQuestions=[
+ {q:"Welche Aufgabe hat der Rotor?",a:["Er erzeugt das Magnetfeld","Er richtet die Spannung gleich","Er kühlt die Batterie"],correct:0},
+ {q:"Wo wird die Spannung im Generator induziert?",a:["In den Statorwicklungen","In der Riemenscheibe","Im Gehäuse"],correct:0},
+ {q:"Wie viele Phasen erzeugt ein Drehstromgenerator?",a:["Eine","Drei","Sechs"],correct:1},
+ {q:"Was macht der Gleichrichter?",a:["Er wandelt Wechselspannung in Gleichspannung um","Er erzeugt mechanische Energie","Er regelt die Motordrehzahl"],correct:0},
+ {q:"Was beeinflusst der Spannungsregler?",a:["Den Erregerstrom","Die Anzahl der Dioden","Die Riemenspannung"],correct:0},
+ {q:"Wofür steht B+?",a:["Ladeanschluss","Masse","Drehzahlsignal"],correct:0},
+ {q:"Was kann ein intelligentes Lademanagement berücksichtigen?",a:["Batterieladezustand und Fahrzustand","Nur die Außentemperatur","Nur die Motordrehzahl"],correct:0}
+];
+
+function startFinal(){
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("missionScreen").classList.add("hidden");
+ document.getElementById("finalScreen").classList.remove("hidden");
+ document.getElementById("finalQuestions").innerHTML=finalQuestions.map((q,i)=>`
+ <div class="question">
+ <strong>${i+1}. ${q.q}</strong>
+ ${q.a.map((a,j)=>`<label class="option"><input type="radio" name="f${i}" value="${j}"> ${a}</label>`).join("")}
+ </div>`).join("");
+ document.getElementById("finalFeedback").textContent="";
+}
+
+function checkFinal(){
+ let correct=0;
+ finalQuestions.forEach((q,i)=>{
+  const s=document.querySelector('input[name="f'+i+'"]:checked');
+  if(s&&Number(s.value)===q.correct)correct++;
+ });
+ const feedback=document.getElementById("finalFeedback");
+ if(correct===finalQuestions.length){
+  feedback.className="feedback good";
+  feedback.textContent="🏆 Meisterprüfung bestanden! Alle sieben Fragen richtig. Du bist Generator-Profi!";
+ }else{
+  feedback.className="feedback bad";
+  feedback.textContent=correct+" von "+finalQuestions.length+" richtig. Wiederhole die passenden Missionen und versuche es erneut.";
+ }
+}
+
+showHome();
+</script>
+</body>
+</html>
